@@ -1,0 +1,109 @@
+diff --git a/backends/fs/emscripten/emscripten-fs-factory.cpp b/backends/fs/emscripten/emscripten-fs-factory.cpp
+index 6047b19..e4b792b 100644
+--- a/backends/fs/emscripten/emscripten-fs-factory.cpp
++++ b/backends/fs/emscripten/emscripten-fs-factory.cpp
+@@ -46,6 +46,10 @@ EM_ASYNC_JS(void, _initSettings, (const char *pathPtr), {
+ 			FS.syncfs(true, (err) => err ? reject(err) : resolve());
+ 		});
+ 		
++		// wasm-agi-player: each game has a directory for its saves
++		if (Module["savePath"])
++			FS.mkdirTree(Module["savePath"]);
++
+ 		// Check if settings file exists and download if needed
+ 		if (!FS.analyzePath(settingsPath).exists) {
+ 			const response = await fetch("scummvm.ini");
+diff --git a/backends/platform/sdl/emscripten/emscripten-main.cpp b/backends/platform/sdl/emscripten/emscripten-main.cpp
+index 8727d36..2deb8aa 100644
+--- a/backends/platform/sdl/emscripten/emscripten-main.cpp
++++ b/backends/platform/sdl/emscripten/emscripten-main.cpp
+@@ -19,9 +19,14 @@
+  *
+  */
+ 
++// wasm-agi-player: emscripten.h uses it
++#define FORBIDDEN_SYMBOL_EXCEPTION_FILE
++
+ #include "common/scummsys.h"
+ 
+ #if defined(__EMSCRIPTEN__) 
++#include <emscripten.h>
++
+ #include "backends/platform/sdl/emscripten/emscripten.h"
+ #include "backends/plugins/sdl/sdl-provider.h"
+ #include "base/main.h"
+@@ -45,6 +50,9 @@ int main(int argc, char *argv[]) {
+ 	// Free OSystem
+ 	g_system->destroy();
+ 
++	// wasm-agi-player: tell the page that the game has ended
++	EM_ASM({ if (Module["onGameEnd"]) Module["onGameEnd"]($0); }, res);
++
+ 	return res;
+ }
+ #endif
+diff --git a/backends/platform/sdl/emscripten/emscripten.cpp b/backends/platform/sdl/emscripten/emscripten.cpp
+index b6794c8..674c664 100644
+--- a/backends/platform/sdl/emscripten/emscripten.cpp
++++ b/backends/platform/sdl/emscripten/emscripten.cpp
+@@ -43,9 +43,9 @@ EM_JS(bool, isFullscreen, (), {
+ });
+ 
+ EM_JS(void, toggleFullscreen, (bool enable), {
+-	let canvas = document.getElementById('canvas');
+ 	if (enable && !document.fullscreenElement) {
+-		canvas.requestFullscreen();
++		// wasm-agi-player: the whole page, to keep the on-screen keys
++		document.documentElement.requestFullscreen();
+ 	}
+ 	if (!enable && document.fullscreenElement) {
+ 		document.exitFullscreen();
+diff --git a/base/main.cpp b/base/main.cpp
+index ef3997f..6c897e8 100644
+--- a/base/main.cpp
++++ b/base/main.cpp
+@@ -870,9 +870,8 @@ extern "C" int scummvm_main(int argc, const char * const argv[]) {
+ 				GUI::displayErrorDialog(result, _("Error running game:"));
+ 			}
+ 
+-			// Quit unless an error occurred, or Return to launcher was requested
+-			if (result.getCode() == Common::kNoError && !g_system->getEventManager()->shouldReturnToLauncher() &&
+-			    !g_system->hasFeature(OSystem::kFeatureNoQuit) && !ConfMan.getBool("gui_return_to_launcher_at_exit"))
++			// wasm-agi-player: there is only one game, so never show the launcher
++			if (result.getCode() == Common::kNoError)
+ 				break;
+ 
+ 			// Reset the return to launcher and quit flags in case we want to load another engine
+diff --git a/dists/emscripten/custom_shell-pre.js b/dists/emscripten/custom_shell-pre.js
+index c567e00..0ba0249 100644
+--- a/dists/emscripten/custom_shell-pre.js
++++ b/dists/emscripten/custom_shell-pre.js
+@@ -1,25 +1,4 @@
+ /*global Module*/
+-Module["arguments"] = [];
+-
+-// Add all parameters passed via the fragment identifier
+-if (window.location.hash.length > 0) {
+-    params = decodeURI(window.location.hash.substring(1)).split(" ")
+-    params.forEach((param) => {
+-        Module["arguments"].push(param);
+-    })
+-}
+-
+-// MIDI support
+-var midiOutputMap;
+-if (!("requestMIDIAccess" in navigator)) {
+-	console.error("No MIDI support in your browser.");
+-} else {
+-	navigator
+-		.requestMIDIAccess({ sysex: true, software: true })
+-		.then((midiAccess) => {
+-			midiOutputMap = midiAccess.outputs;
+-			midiAccess.onstatechange = (e) => {
+-				midiOutputMap = e.target.outputs;
+-			};
+-		});
+-}
++// wasm-agi-player: the page sets Module["arguments"].  MIDI is not used, and
++// asking for access to it would show a permission prompt.
++var midiOutputMap = new Map();

@@ -1,0 +1,20 @@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; background: #16181d; color: #e3e3e3; font: 14px/1.4 sans-serif; }
+#screen { position: relative; flex: 1 1 auto; min-height: 0; background: #000; }
+#canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
+#message { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; text-align: center; background: #000c; }
+#message[hidden] { display: none; }
+#message p { margin: 0; }
+#controls { flex: none; padding: 6px; }
+#keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+button, input { min-height: 36px; font: inherit; color: inherit; background: #2a2d34; border: 1px solid #555; border-radius: 4px; }
+button { min-width: 38px; padding: 0 8px; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+button:active, button.down { background: #005bbb; }
+button:focus-visible, input:focus-visible, a:focus-visible, #canvas:focus-visible { outline: 2px solid #ffd500; outline-offset: -2px; }
+#type { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 6px; }
+/* 16px stops iPhones zooming in on the field */
+#line { flex: 0 1 260px; min-width: 0; padding: 0 8px; font-size: 16px; }
+#about { margin: 6px 0 0; text-align: center; font-size: 11px; color: #aaa; }
+a { color: #8ab4ff; }

@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8"><title>test host</title>
+<style>body{margin:0} iframe{border:0;width:100%;height:100vh;display:block}</style>
+<iframe id="player" allow="fullscreen"></iframe>
+<script>
+// Embeds the player from another origin, as a website does.
+const query = new URLSearchParams(location.search);
+const frame = document.getElementById('player');
+// var, for the tests to see it
+var events = [];
+const NAMES = ['LOGDIR', 'OBJECT', 'PICDIR', 'SNDDIR', 'VIEWDIR', 'VOL.0', 'WORDS.TOK'];
+addEventListener('message', async event => {
+  if (event.source !== frame.contentWindow) return;
+  events.push(event.data.type);
+  if (event.data.type !== 'agi-ready') return;
+  const files = {};
+  if (query.get('game') !== 'none') for (const name of NAMES) files[name] = await (await fetch(`games/${query.get('game')}/${name}`)).arrayBuffer();
+  frame.contentWindow.postMessage({ type: 'agi-load', id: query.get('id') || query.get('game'), files }, new URL(frame.src).origin);
+});
+frame.src = query.get('player');
+</script>

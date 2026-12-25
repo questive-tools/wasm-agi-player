@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGI player</title>
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<main id="screen">
+  <canvas id="canvas" tabindex="0" aria-label="Game screen"></canvas>
+  <div id="message" role="status">
+    <p id="text">This page plays a game which another page gives it, so there is nothing to see here on its own.</p>
+    <button id="again" type="button" hidden>Play again</button>
+  </div>
+</main>
+<div id="controls">
+  <div id="keys" role="group" aria-label="Keys"></div>
+  <form id="type">
+    <label for="line">Type to the game</label>
+    <input id="line" type="text" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="send">
+    <button type="submit">Send</button>
+  </form>
+  <p id="about"><a href="https://www.scummvm.org/" target="_blank" rel="noopener">ScummVM</a> @SCUMMVM_VERSION@, modified:
+    <a href="COPYING.txt" target="_blank">GPLv3 licence</a>,
+    <a href="scummvm-agi-source.tar.xz">source</a>,
+    <a href="https://github.com/questive-tools/wasm-agi-player" target="_blank" rel="noopener">build scripts</a></p>
+</div>
+<script src="player.js"></script>
+</body>
+</html>
