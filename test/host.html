@@ -8,10 +8,12 @@ const query = new URLSearchParams(location.search);
 const frame = document.getElementById('player');
 // var, for the tests to see it
 var events = [];
+var errors = [];
 const NAMES = ['LOGDIR', 'OBJECT', 'PICDIR', 'SNDDIR', 'VIEWDIR', 'VOL.0', 'WORDS.TOK'];
 addEventListener('message', async event => {
   if (event.source !== frame.contentWindow) return;
   events.push(event.data.type);
+  if (event.data.message) errors.push(event.data.message);
   if (event.data.type !== 'agi-ready') return;
   const files = {};
   if (query.get('game') !== 'none') for (const name of NAMES) files[name] = await (await fetch(`games/${query.get('game')}/${name}`)).arrayBuffer();

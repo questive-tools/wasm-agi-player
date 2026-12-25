@@ -40,6 +40,9 @@ function load(origin, id, files) {
   if (!names.length || names.some(name => !/^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)?$/.test(name))) throw new Error('bad file names');
 
   loaded = true;
+  // ScummVM needs it, and would only wait
+  const test = document.createElement('canvas');
+  if (!test.getContext('webgl2') && !test.getContext('webgl')) throw new Error('this browser has no WebGL graphics, or they are turned off');
   show('Loading…');
   const site = origin.replace(/[^A-Za-z0-9.-]+/g, '_');
   const savePath = `/home/web_user/saves/${site}/${id}`;

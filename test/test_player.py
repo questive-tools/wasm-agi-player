@@ -61,12 +61,12 @@ def files():
 
 
 class PlayerTest(unittest.TestCase):
-    def play(self, game, **options):
+    def play(self, game, wait=True, **options):
         query = '&'.join(f'{k}={v}' for k, v in {'game': game, **options}.items())
         browser.open(f'http://127.0.0.1:{host}/host.html?{query}&player=http://localhost:{player}/')
-        if game != 'none':
+        if wait:
             until('the game to start', lambda: {'agi-started', 'agi-error'} & set(self.events()))
-            self.assertNotIn('agi-error', self.events())
+            self.assertNotIn('agi-error', self.events(), browser.js('return errors'))
             time.sleep(1.5)
         browser.frame(0)
 
@@ -176,8 +176,19 @@ class PlayerTest(unittest.TestCase):
         until('the sailor to be where he was saved', lambda: abs(sailor() - saved) < .01)
 
     def test_no_game(self):
-        self.play('none')
+        self.play('none', wait=False)
         until('an error', lambda: 'agi-error' in self.host_events())
+
+    def test_no_webgl(self):
+        global browser
+        usual, browser = browser, Browser(os.environ.get('BROWSER', 'firefox'), webgl=False)
+        try:
+            self.play('squall', wait=False)
+            until('an error', lambda: 'agi-error' in self.host_events())
+            self.assertIn('WebGL', browser.js("return document.getElementById('text').textContent"))
+        finally:
+            browser.close()
+            browser = usual
 
     def test_on_its_own(self):
         browser.open(f'http://localhost:{player}/')

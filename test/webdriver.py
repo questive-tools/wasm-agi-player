@@ -12,16 +12,17 @@ def free_port():
 
 
 class Browser:
-    def __init__(self, name, width=900, height=800):
+    def __init__(self, name, width=900, height=800, webgl=True):
         port = free_port()
         size = [f'--width={width}', f'--height={height}']
         if name == 'firefox':
             command = ['geckodriver', '--port', str(port), '--marionette-port', str(free_port())]
-            options = {'moz:firefoxOptions': {'args': ['-headless', *size], 'prefs': {'webgl.force-enabled': True}}}
+            options = {'moz:firefoxOptions': {'args': ['-headless', *size], 'prefs': {
+                'webgl.force-enabled': webgl, 'webgl.disabled': not webgl}}}
         else:
             command = ['chromedriver', f'--port={port}']
             options = {'goog:chromeOptions': {'args': [
-                '--headless=new', '--no-sandbox', f'--window-size={width},{height}', '--enable-unsafe-swiftshader']}}
+                '--headless=new', '--no-sandbox', f'--window-size={width},{height}', '--enable-unsafe-swiftshader' if webgl else '--disable-3d-apis']}}
         self.driver = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.url, self.session = f'http://127.0.0.1:{port}', ''
         try:
