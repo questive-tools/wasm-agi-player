@@ -33,11 +33,12 @@ jobs:
         with:
           name: dist
           path: dist/
-      # Firefox has no WebGL of its own without a graphics card, as Chrome does
-      - run: sudo apt-get update -q && sudo apt-get install -qy libegl1 libgl1 libgles2 libgl1-mesa-dri libegl-mesa0 libglx-mesa0
+      # Without a graphics card, Firefox has WebGL only with Mesa and a display
+      - run: sudo apt-get update -q && sudo apt-get install -qy xvfb libegl1 libgl1 libgles2 libgl1-mesa-dri libegl-mesa0 libglx-mesa0
       - run: python3 -m pip install --break-system-packages pillow
-      - run: python3 test/test_player.py -v
+      - run: xvfb-run -a -s '-screen 0 1280x1024x24' python3 test/test_player.py -v
         env:
+          HEADLESS: 'no'
           BROWSER: ${{ matrix.browser }}
 
   # What is published is what was tested.

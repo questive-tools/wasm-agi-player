@@ -47,6 +47,9 @@ python3 test/test_player.py   # needs Firefox, geckodriver and Pillow
 BROWSER=chrome python3 test/test_player.py
 ```
 
+On a machine without a graphics card, run the Firefox tests on a display such as
+Xvfb, with `HEADLESS=no`, as [CI does](.github/workflows/ci.yml).
+
 `build.sh` fetches the parts of the ScummVM release it names which the AGI engine
 needs, applies [`scummvm.patch`](scummvm.patch), and runs ScummVM's own
 Emscripten build.  To update ScummVM, change the tag and commit there.

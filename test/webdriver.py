@@ -1,5 +1,5 @@
 """A minimal WebDriver client for Firefox and Chrome."""
-import base64, io, json, socket, subprocess, time, urllib.error, urllib.request
+import base64, io, json, os, socket, subprocess, time, urllib.error, urllib.request
 from PIL import Image
 
 SPECIAL = {'Enter': '\ue007', 'Tab': '\ue004', 'Shift': '\ue008', 'Left': '\ue012', 'F4': '\ue034'}
@@ -17,7 +17,9 @@ class Browser:
         size = [f'--width={width}', f'--height={height}']
         if name == 'firefox':
             command = ['geckodriver', '--port', str(port), '--marionette-port', str(free_port())]
-            options = {'moz:firefoxOptions': {'args': ['-headless', *size], 'prefs': {
+            # Without a graphics card, Firefox only has WebGL on a display, such as Xvfb
+            headless = [] if os.environ.get('HEADLESS') == 'no' else ['-headless']
+            options = {'moz:firefoxOptions': {'args': [*headless, *size], 'prefs': {
                 'webgl.force-enabled': webgl, 'webgl.disabled': not webgl}}}
         else:
             command = ['chromedriver', f'--port={port}']
